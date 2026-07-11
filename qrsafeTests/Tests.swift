@@ -241,6 +241,19 @@ struct SafetyAnalyzerTests {
         
         #expect(report.findings.count == 1)
     }
+    
+    @Test(arguments: [
+        ("https://evil.com", false),
+        ("https://login.nubank.com.br", true),
+        ("http://apple.com", true),
+    ]) func passesWhenTrustedDomains(urlScheme: String, expectNoFindings: Bool) async {
+        let analyser = SafetyAnalyserService()
+        let url = URL(string: urlScheme)!
+        let parsed = await ParsedURL(url: url)!
+        let report = await analyser.analyze(parsed: parsed)
+        
+        #expect(report.findings.isEmpty == expectNoFindings)
+    }
 
 }
 
@@ -371,5 +384,17 @@ struct MaliciousDomainCheckerServiceTests {
             .check(url: parsed)
         
         #expect((findings != nil) == expectFindings)
+    }
+}
+
+struct TrustedDomainServiceTests {
+    @Test
+    func trustedDomain() async throws {
+        let url = URL(string: "https://stripe.com")!
+        let parsed = await ParsedURL(url: url)!
+        let findings = TrustedDomainService()
+            .isTrusted(url: parsed)
+        
+        #expect(findings == true)
     }
 }
