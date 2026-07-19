@@ -162,7 +162,7 @@ struct ScannerViewModelTests {
 struct SafetyAnalyzerTests {
     @Test func hasCorrectSafetyReportShape() async {
         let analyzer = SafetyAnalyserService()
-        let url = URL(string: "https://evil.com")!
+        let url = URL(string: "https://notevil.com")!
         let parsed = await ParsedURL(url: url)!
         let report = await analyzer.analyze(parsed: parsed)
 
@@ -176,7 +176,7 @@ struct SafetyAnalyzerTests {
         let parsed = await ParsedURL(url: url)!
         let report = await analyser.analyze(parsed: parsed)
 
-        #expect(report.findings.count == 1)
+        #expect(report.findings.count == 2)
     }
 
     @Test func reportsRawIPFinding() async {
@@ -231,6 +231,15 @@ struct SafetyAnalyzerTests {
         let report = await analyser.analyze(parsed: parsed)
 
         #expect(report.findings.count == 2)
+    }
+    
+    @Test func reportsMaliciousDomain() async {
+        let analyser = SafetyAnalyserService()
+        let url = URL(string: "https://evil.com/")!
+        let parsed = await ParsedURL(url: url)!
+        let report = await analyser.analyze(parsed: parsed)
+        
+        #expect(report.findings.count == 1)
     }
 
 }
@@ -343,6 +352,24 @@ struct PhishingKeywordCheckerServiceTests {
         let findings = PhishingKeywordCheckerService()
             .check(url: parsed)
 
+        #expect((findings != nil) == expectFindings)
+    }
+}
+
+struct MaliciousDomainCheckerServiceTests {
+    @Test(arguments: [
+        ("https://evil.com", true),
+        ("https://malicious.com", true),
+        ("https://login.evil.com", true),
+        ("https://notevil.com", false),
+        ("https://carlosdaniel.dev", false)
+    ]) func flagMaliciousDomain(urlScheme: String, expectFindings: Bool) async
+    {
+        let url = URL(string: urlScheme)!
+        let parsed = await ParsedURL(url: url)!
+        let findings = MaliciousDomainCheckerService()
+            .check(url: parsed)
+        
         #expect((findings != nil) == expectFindings)
     }
 }
