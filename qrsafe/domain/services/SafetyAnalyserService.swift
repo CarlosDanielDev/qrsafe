@@ -12,6 +12,7 @@ actor SafetyAnalyserService {
             SubdomainDepthCheckerService(),
             HomographCheckerService(),
             PhishingKeywordCheckerService(),
+            MaliciousDomainCheckerService()
         ]
     ) {
         self.checkers = checkers
