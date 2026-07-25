@@ -12,13 +12,21 @@ actor SafetyAnalyserService {
             SubdomainDepthCheckerService(),
             HomographCheckerService(),
             PhishingKeywordCheckerService(),
-            MaliciousDomainCheckerService()
+            MaliciousDomainCheckerService(),
         ]
     ) {
         self.checkers = checkers
     }
 
     func analyze(parsed: ParsedURL) async -> SafetyReport {
+        let isTrustedDomain =
+            TrustedDomainService()
+            .isTrusted(url: parsed)
+
+        if isTrustedDomain {
+            return SafetyReport(parsedUrl: parsed, findings: [])
+        }
+
         let findings = checkers.compactMap { $0.check(url: parsed) }
 
         return SafetyReport(parsedUrl: parsed, findings: findings)
