@@ -1,5 +1,5 @@
 import Foundation
 
 protocol URLChecking {
-    nonisolated func check(url: ParsedURL) -> String?
+    nonisolated func check(url: ParsedURL) -> Finding?
 }
